@@ -1,0 +1,39 @@
+{
+  "patches": {
+    "pkg:npm/%40nuxt/devtools@3.2.2": {
+      "uuid": "ce15734d-b976-4550-8f7a-879e43c0d3d0",
+      "exportedAt": "Wed, 05 Aug 2026 19:10:39 GMT",
+      "files": {
+        "dist/chunks/module-main.mjs": {
+          "beforeHash": "51a2dd93819dcc3b57ec1b30277ddcc73add98d43bd89c2230b8af2c2d6aeb9c",
+          "afterHash": "80ade9bbed76253a303350ee8c5d281a8f36fbde48de878e8dd7210920cbce91"
+        },
+        "dist/client/_nuxt/drhywpwy.js": {
+          "beforeHash": "007983e36be33d36aae5b50f3bbc0473c50575b0402fe1e60f32fa889d53dd1d",
+          "afterHash": "0eb626a57db843869c565598cf0b808cb3f53119f3a3ff1eca3e2d27c18cbd70"
+        },
+        "dist/client/_nuxt/settings-iudhxqb4.js": {
+          "beforeHash": "7d8a629d34c40845a9b669b4ef6fc0f3ea5aaeba28d3cf18a69e88e0013d5284",
+          "afterHash": "6217817ffa82222bfaa82c2034c347dcb6525246778cb5383453e158ae38184a"
+        },
+        "dist/client/_nuxt/storage-options-os0x8zby.js": {
+          "beforeHash": "1376537b18d4c8af6e6b74d70046baec9655062f0affba2e8560f610c296a855",
+          "afterHash": "7d440d59cabb2f6ed0e509c861d1faf1459dce737d5cdf0feb3ad6f05d850e5f"
+        }
+      },
+      "vulnerabilities": {
+        "GHSA-279x-mwfv-vcqv": {
+          "cves": [
+            "CVE-2026-71319"
+          ],
+          "summary": "Unauthenticated Nuxt DevTools RPC allows arbitrary command execution on the developer's host",
+          "severity": "CRITICAL",
+          "description": "### Impact\n\nNuxt DevTools (development mode only) exposes a bidirectional RPC channel over the Vite HMR WebSocket via the `nuxt:devtools:rpc` plugin. On affected versions the channel has no authentication: any client that can reach the Vite HMR endpoint (`ws://<host>:<port>/`, subprotocol `vite-hmr`) can call RPC methods, with no token, handshake, or origin check before the channel is established. The `updateOptions()`, `clearOptions()`, and `openInEditor()` methods do not enforce the `ensureDevAuthToken` check that the other mutating methods use.\n\n`openInEditor()` reads the persisted `behavior.openInEditor` value and passes it to the `launch-editor` package, which spawns it as a child process. That value is settable through the equally unauthenticated `updateOptions()`. An attacker who can reach the HMR port can therefore chain `updateOptions('behavior', { openInEditor: '<command>' })` then `openInEditor('<any-existing-file>')` to execute an arbitrary program on the developer's machine.\n\nThe HMR port is reachable by a process on the same host, by any peer on the LAN when the dev server is bound with `nuxi dev --host`, or by a malicious website the developer visits while the dev server is running (a browser can open the HMR WebSocket cross-origin). Impact is limited to development environments; production builds do not run DevTools.\n\n### Patches\n\nFixed in `@nuxt/devtools@3.3.1`. Because `nuxt` depends on `@nuxt/devtools` through a `^3.x` range, updating is a lockfile refresh / reinstall; no `nuxt` release is required.\n\n### Workarounds\n\n- Update `@nuxt/devtools` to a patched version.\n- Do not run the dev server bound to a non-loopback interface (`nuxi dev --host`) on an untrusted network.\n- Disable DevTools entirely with `devtools: { enabled: false }` in `nuxt.config`.\n\n### References\n\n- GHSA-279x-mwfv-vcqv\n- `launch-editor`: https://www.npmjs.com/package/launch-editor"
+        }
+      },
+      "description": "",
+      "license": "",
+      "tier": "free"
+    }
+  }
+}
